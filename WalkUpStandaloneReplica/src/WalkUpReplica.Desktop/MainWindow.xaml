@@ -1,0 +1,134 @@
+<Window x:Class="WalkUpReplica.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="单机样品工作台" Width="1150" Height="720" MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterScreen" Background="#F3F5F7">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <TextBlock Text="单机样品工作台" FontSize="25" FontWeight="SemiBold" Foreground="#24364B"/>
+        <Border Grid.Row="1" Background="#FFF4CE" Padding="12" Margin="0,14,0,14">
+            <TextBlock TextWrapping="Wrap" Text="实验功能：本地列表不是 CDS 队列。原生连接和送样未经实机验证，请勿用于正式实验。" />
+        </Border>
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="360"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Background="White" Padding="16" Margin="0,0,14,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock x:Name="FormTitle" Text="新建样品" FontSize="18" FontWeight="SemiBold"/>
+                        <TextBlock Text="样品名称 *" Margin="0,12,0,3"/>
+                        <TextBox x:Name="NameInput" Padding="6"/>
+                        <TextBlock Text="提交者 *" Margin="0,9,0,3"/>
+                        <TextBox x:Name="OperatorInput" Padding="6"/>
+                        <TextBlock Text="样品位置 *" Margin="0,9,0,3"/>
+                        <TextBox x:Name="LocationInput" Padding="6"/>
+                        <TextBlock Text="本地优先级" Margin="0,9,0,3"/>
+                        <ComboBox x:Name="PriorityInput" SelectedIndex="1" Padding="5">
+                            <ComboBoxItem Content="高"/>
+                            <ComboBoxItem Content="普通"/>
+                            <ComboBoxItem Content="延迟"/>
+                        </ComboBox>
+                        <TextBlock Text="本地方法模板（按所选工作流筛选，未验证 CDS）" Margin="0,9,0,3" TextWrapping="Wrap"/>
+                        <ComboBox x:Name="TemplatesCombo" DisplayMemberPath="Name" Padding="5"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                            <Button Content="应用模板" Click="ApplyTemplate_Click" Padding="8,4"/>
+                            <Button Content="删除模板" Click="RemoveTemplate_Click" Padding="8,4" Margin="6,0,0,0"/>
+                        </StackPanel>
+                        <TextBlock Text="采集方法路径 *" Margin="0,9,0,3"/>
+                        <TextBox x:Name="MethodInput" Padding="6"/>
+                        <TextBlock Text="方法的本地仪器 ID 范围（每行一个，留空不限）" Margin="0,9,0,3" TextWrapping="Wrap"/>
+                        <TextBox x:Name="MethodInstrumentInput" Padding="5" AcceptsReturn="True" Height="60" VerticalScrollBarVisibility="Auto"/>
+                        <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="提交前与目标 ID 比较；可手工修改，不是 CDS 授权或安全联锁。"/>
+                        <TextBlock Text="方法的本地工作流范围（每行一个，留空不限）" Margin="0,9,0,3" TextWrapping="Wrap"/>
+                        <TextBox x:Name="MethodWorkflowScopeInput" Padding="5" AcceptsReturn="True" Height="60" VerticalScrollBarVisibility="Auto"/>
+                        <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="保存样品时与所选工作流比较；可手工修改，不是权限控制。"/>
+                        <TextBlock Text="结果路径 *" Margin="0,9,0,3"/>
+                        <TextBox x:Name="ResultInput" Padding="6"/>
+                        <TextBlock Text="进样量（μL；留空使用方法值）" Margin="0,9,0,3"/>
+                        <TextBox x:Name="VolumeInput" Padding="6"/>
+                        <TextBlock Text="模板名称" Margin="0,9,0,3"/>
+                        <TextBox x:Name="TemplateNameInput" Padding="6"/>
+                        <Button Content="将方法、路径和进样量存为模板" Click="AddTemplate_Click" Padding="8,4" Margin="0,5,0,0"/>
+                        <TextBlock Text="样品描述" Margin="0,9,0,3"/>
+                        <TextBox x:Name="DescriptionInput" Padding="6"/>
+                        <TextBlock Text="本地工作流（可选，文本自定义列）" Margin="0,9,0,3"/>
+                        <ComboBox x:Name="WorkflowInput" DisplayMemberPath="Name" Padding="5" SelectionChanged="WorkflowInput_SelectionChanged"/>
+                        <TextBlock x:Name="WorkflowColumnLabel" Text="未选择工作流" TextWrapping="Wrap" Margin="0,5,0,3"/>
+                        <ComboBox x:Name="WorkflowValueInput" Padding="6" IsEditable="True" IsEnabled="False"/>
+                        <StackPanel x:Name="AdditionalWorkflowInputs"/>
+                        <Button Content="不使用工作流" Click="ClearWorkflow_Click" Padding="8,4" Margin="0,5,0,0"/>
+                        <Button x:Name="SaveButton" Content="加入本地待处理列表" Click="Save_Click" Padding="12,8" Margin="0,16,0,0"/>
+                        <Button Content="批量录入（名称为前缀）" Click="RapidSamples_Click" Padding="12,8" Margin="0,6,0,0"/>
+                        <Button x:Name="CancelEditButton" Content="取消修改" Click="CancelEdit_Click" Padding="12,8" Margin="0,6,0,0" Visibility="Collapsed"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+            <Border Grid.Column="1" Background="White" Padding="16">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="本地样品列表（不代表 CDS 队列）" FontSize="18" FontWeight="SemiBold"/>
+                    <DataGrid x:Name="QueueGrid" Grid.Row="1" Margin="0,12" AutoGenerateColumns="False"
+                              IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
+                              SelectionMode="Single" HeadersVisibility="Column">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="样品" Binding="{Binding Sample.Name}" Width="*"/>
+                            <DataGridTextColumn Header="提交者" Binding="{Binding Sample.Operator}" Width="*"/>
+                            <DataGridTextColumn Header="位置" Binding="{Binding Sample.Location}" Width="*"/>
+                            <DataGridTextColumn Header="本地优先级" Binding="{Binding PriorityLabel}" Width="*"/>
+                            <DataGridTextColumn Header="工作流" Binding="{Binding Sample.Workflow.WorkflowName}" Width="*"/>
+                            <DataGridTextColumn Header="采集方法" Binding="{Binding Sample.AcquisitionMethod}" Width="2*"/>
+                            <DataGridTextColumn Header="方法仪器 ID 范围" Binding="{Binding Sample.MethodInstrumentIds, TargetNullValue=不限}" Width="*"/>
+                            <DataGridTextColumn Header="方法工作流范围" Binding="{Binding Sample.MethodWorkflowNames, TargetNullValue=不限}" Width="*"/>
+                            <DataGridTextColumn Header="结果路径" Binding="{Binding Sample.ResultPath}" Width="2*"/>
+                            <DataGridTextColumn Header="进样量 (μL)" Binding="{Binding Sample.InjectionVolumeUl, TargetNullValue=方法值}" Width="*"/>
+                            <DataGridTextColumn Header="本地状态" Binding="{Binding StatusLabel}" Width="*"/>
+                            <DataGridTextColumn Header="运行 ID（未知状态须核对）" Binding="{Binding RemoteRunId}" Width="2*"/>
+                            <DataGridTextColumn Header="结果文件名" Binding="{Binding CdsDetails.ResultFilename}" Width="*"/>
+                            <DataGridTextColumn Header="仪器 ID" Binding="{Binding CdsDetails.InstrumentId}" Width="*"/>
+                            <DataGridTextColumn Header="项目 ID" Binding="{Binding CdsDetails.ProjectId}" Width="*"/>
+                            <DataGridTextColumn Header="进样源 ID" Binding="{Binding CdsDetails.SourceId}" Width="*"/>
+                            <DataGridTextColumn Header="进样设备 ID" Binding="{Binding CdsDetails.DeviceId}" Width="*"/>
+                            <DataGridTextColumn Header="核对人" Binding="{Binding Review.Operator}" Width="*"/>
+                            <DataGridTextColumn Header="核对依据" Binding="{Binding Review.Evidence}" Width="2*"/>
+                            <DataGridTextColumn Header="核对时间 (UTC)" Binding="{Binding Review.ReviewedUtc}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <WrapPanel Grid.Row="2" Orientation="Horizontal">
+                        <Button Content="导入 CSV" Click="Import_Click" Padding="12,8" Margin="0,0,6,0"
+                                ToolTip="导入本程序指定格式的 UTF-8 CSV，不会提交到 CDS"/>
+                        <Button Content="映射导入" Click="MappedImport_Click" Padding="12,8" Margin="0,0,6,0"
+                                ToolTip="映射 CSV、制表符或 Excel 工作表字段"/>
+                        <Button Content="编辑" Click="Edit_Click" Padding="12,8"/>
+                        <Button Content="上移" Click="MoveUp_Click" Padding="12,8" Margin="6,0,0,0"/>
+                        <Button Content="下移" Click="MoveDown_Click" Padding="12,8" Margin="6,0,0,0"/>
+                        <Button Content="移至本地组首" Click="MoveToSectionTop_Click" Padding="12,8" Margin="6,0,0,0"
+                                ToolTip="仅调整同优先级本地待处理样品的顺序，不影响 CDS 队列"/>
+                        <Button Content="移除" Click="Remove_Click" Padding="12,8" Margin="6,0,0,0"/>
+                        <Button Content="人工核对" Click="Review_Click" Padding="12,8" Margin="6,0,0,0"/>
+                        <Button Content="实验性 CDS 会话" Click="NativeCds_Click" Padding="12,8" Margin="6,0,0,0"
+                                ToolTip="手动认证、连接并请求仪器控制权；可查看状态、停止当前运行或提交所选待处理样品"/>
+                        <Button Content="本地配置管理" Click="Administration_Click" Padding="12,8" Margin="6,0,0,0"
+                                ToolTip="管理本地仪器配置和录入限制；不管理 CDS 权限"/>
+                        <Button Content="放置预览" Click="TrayPreview_Click" Padding="12,8" Margin="6,0,0,0"
+                                ToolTip="仅按手动行列布局展示本地记录，不代表仪器位置"/>
+                        <Button Content="CDS 接口检查" Click="InspectCds_Click" Padding="12,8" Margin="6,0,0,0"
+                                ToolTip="只读取选定 DLL 的元数据，不连接或控制仪器"/>
+                    </WrapPanel>
+                </Grid>
+            </Border>
+        </Grid>
+        <TextBlock x:Name="StatusText" Grid.Row="3" Margin="0,12,0,0" TextWrapping="Wrap"
+                   Text="填写样品后加入本地列表；不执行采集。" />
+    </Grid>
+</Window>

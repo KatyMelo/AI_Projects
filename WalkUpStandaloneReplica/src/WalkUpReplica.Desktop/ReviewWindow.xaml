@@ -1,0 +1,32 @@
+<Window x:Class="WalkUpReplica.Desktop.ReviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="记录人工核对" Width="560" Height="460" MinWidth="500" MinHeight="430"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock x:Name="SampleText" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock Margin="0,10,0,0" TextWrapping="Wrap"
+                           Text="先确认提交程序已停止，再独立核对 CDS 中的实际记录；本程序无法判断提交是否仍在进行。此操作仅记录人工判断，不连接 CDS、不确认运行结果，也不会允许自动重试。记录后不能更改或删除。"/>
+                <TextBlock Margin="0,12,0,3" Text="人工核对结果 *"/>
+                <ComboBox x:Name="OutcomeInput">
+                    <ComboBoxItem Content="找到对应记录"/>
+                    <ComboBoxItem Content="未找到对应记录（不证明未提交）"/>
+                </ComboBox>
+                <TextBlock Margin="0,10,0,3" Text="核对人 *"/>
+                <TextBox x:Name="ReviewerInput" Padding="5"/>
+                <TextBlock Margin="0,10,0,3" Text="核对依据 *（例如查询范围、时间及记录编号）"/>
+                <TextBox x:Name="EvidenceInput" Padding="5" MinHeight="65" AcceptsReturn="True" TextWrapping="Wrap"/>
+            </StackPanel>
+        </ScrollViewer>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="保存核对记录" Click="Save_Click" Padding="12,7"/>
+            <Button Content="取消" IsCancel="True" Padding="12,7" Margin="8,0,0,0"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,186 @@
+<Window x:Class="WalkUpReplica.Desktop.AdministrationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="本地配置管理" Width="720" Height="600" MinWidth="600" MinHeight="480"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <TextBlock TextWrapping="Wrap" Foreground="DarkRed"
+                   Text="仅管理当前 Windows 用户的本地配置；没有管理员认证，不是 CDS 权限或安全联锁。配置不会修改 CDS。"/>
+        <TabControl Grid.Row="1" Margin="0,12,0,0">
+            <TabItem Header="仪器配置">
+                <Grid Margin="12">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
+                    <ListBox x:Name="ProfilesList" DisplayMemberPath="Name" SelectionChanged="ProfilesList_SelectionChanged" Margin="0,0,12,0"/>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock TextWrapping="Wrap" Text="手工保存仪器和项目 ID，不检查它们是否存在或属于当前连接地址。"/>
+                        <TextBlock Text="配置名称" Margin="0,12,0,3"/>
+                        <TextBox x:Name="NameInput" Padding="5"/>
+                        <TextBlock Text="仪器 ID" Margin="0,9,0,3"/>
+                        <TextBox x:Name="InstrumentInput" Padding="5"/>
+                        <TextBlock Text="项目 ID" Margin="0,9,0,3"/>
+                        <TextBox x:Name="ProjectInput" Padding="5"/>
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button Content="新建" Click="New_Click" Padding="10,5"/>
+                            <Button Content="保存" Click="Save_Click" Padding="10,5" Margin="6,0,0,0"/>
+                            <Button Content="删除" Click="Delete_Click" Padding="10,5" Margin="6,0,0,0"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+            <TabItem Header="方法模板">
+                <Grid Margin="12">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
+                    <ListBox x:Name="TemplatesList" DisplayMemberPath="Name" SelectionChanged="TemplatesList_SelectionChanged" Margin="0,0,12,0"/>
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock TextWrapping="Wrap" Text="只维护本地录入模板，不读取、编辑或验证 CDS 方法。"/>
+                            <TextBlock Text="模板名称" Margin="0,12,0,3"/>
+                            <TextBox x:Name="TemplateNameInput" Padding="5"/>
+                            <TextBlock Text="方法描述（可选）" Margin="0,9,0,3"/>
+                            <TextBox x:Name="TemplateDescriptionInput" Padding="5" MaxLength="4096" AcceptsReturn="True" Height="60" VerticalScrollBarVisibility="Auto"/>
+                            <TextBlock Text="方法优先级（1 最高，9 最低，留空未设置）" Margin="0,9,0,3" TextWrapping="Wrap"/>
+                            <TextBox x:Name="TemplatePriorityInput" Padding="5"/>
+                            <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="仅记录和显示；不改变本地列表顺序或 CDS 运行顺序。"/>
+                            <TextBlock Text="采集方法路径" Margin="0,9,0,3"/>
+                            <TextBox x:Name="MethodInput" Padding="5"/>
+                            <TextBlock Text="结果路径" Margin="0,9,0,3"/>
+                            <TextBox x:Name="ResultInput" Padding="5"/>
+                            <TextBlock Text="进样量 μL（留空使用方法值）" Margin="0,9,0,3"/>
+                            <TextBox x:Name="VolumeInput" Padding="5"/>
+                            <TextBlock Text="预计运行时间（分钟，留空表示未知）" Margin="0,9,0,3"/>
+                            <TextBox x:Name="EstimatedRuntimeInput" Padding="5"/>
+                            <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="从进样到数据分析的估计时间，包含采集方法的后运行时间；仅供参考，不影响队列或 CDS 运行。"/>
+                            <TextBlock Text="限定本地工作流名称（每行一个，留空不限）" Margin="0,9,0,3" TextWrapping="Wrap"/>
+                            <TextBox x:Name="TemplateWorkflowInput" Padding="5" AcceptsReturn="True" Height="70" VerticalScrollBarVisibility="Auto"/>
+                            <TextBlock x:Name="TemplateWorkflowChoicesText" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="筛选本地模板列表；应用时复制范围到样品并在保存时校验。名称不区分大小写；范围可手工修改，不是权限控制。"/>
+                            <TextBlock Text="限定仪器 ID（每行一个，留空不限）" Margin="0,9,0,3" TextWrapping="Wrap"/>
+                            <TextBox x:Name="TemplateInstrumentInput" Padding="5" AcceptsReturn="True" Height="60" VerticalScrollBarVisibility="Auto"/>
+                            <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="应用模板时复制到样品；提交前按 ID 匹配。不是 CDS 授权或安全联锁，也不阻止手工修改范围。"/>
+                            <CheckBox x:Name="TemplateAvailableInput" Content="显示在样品录入的模板列表" IsChecked="True" Margin="0,12,0,0"/>
+                            <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="仅控制本地模板列表；不阻止手工输入方法，也不改变已有样品或 CDS。"/>
+                            <WrapPanel Margin="0,12,0,0">
+                                <Button Content="新建" Click="NewTemplate_Click" Padding="10,5"/>
+                                <Button Content="保存" Click="SaveTemplate_Click" Padding="10,5" Margin="6,0,0,0"/>
+                                <Button Content="删除" Click="DeleteTemplate_Click" Padding="10,5" Margin="6,0,0,0"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+            <TabItem Header="导入映射">
+                <Grid Margin="12">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
+                    <ListBox x:Name="MapsList" DisplayMemberPath="Name" SelectionChanged="MapsList_SelectionChanged" Margin="0,0,12,0"/>
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock TextWrapping="Wrap" Text="输入文件中的表头原文（区分大小写）；前五项必填，每列只能使用一次。导入时仍会检查文件表头。"/>
+                            <TextBlock Text="映射名称" Margin="0,9,0,3"/>
+                            <TextBox x:Name="MapNameInput" Padding="5"/>
+                            <TextBlock Text="样品名称表头 *" Margin="0,9,0,3"/>
+                            <TextBox x:Name="MapSampleInput" Padding="5"/>
+                            <TextBlock Text="提交者表头 *" Margin="0,9,0,3"/>
+                            <TextBox x:Name="MapOperatorInput" Padding="5"/>
+                            <TextBlock Text="样品位置表头 *" Margin="0,9,0,3"/>
+                            <TextBox x:Name="MapLocationInput" Padding="5"/>
+                            <TextBlock Text="采集方法表头 *" Margin="0,9,0,3"/>
+                            <TextBox x:Name="MapMethodInput" Padding="5"/>
+                            <TextBlock Text="结果路径表头 *" Margin="0,9,0,3"/>
+                            <TextBox x:Name="MapResultInput" Padding="5"/>
+                            <TextBlock Text="进样量表头（可选）" Margin="0,9,0,3"/>
+                            <TextBox x:Name="MapVolumeInput" Padding="5"/>
+                            <TextBlock Text="描述表头（可选）" Margin="0,9,0,3"/>
+                            <TextBox x:Name="MapDescriptionInput" Padding="5"/>
+                            <TextBlock Text="优先级表头（可选）" Margin="0,9,0,3"/>
+                            <TextBox x:Name="MapPriorityInput" Padding="5"/>
+                            <WrapPanel Margin="0,12,0,0">
+                                <Button Content="新建" Click="NewMap_Click" Padding="10,5"/>
+                                <Button Content="保存" Click="SaveMap_Click" Padding="10,5" Margin="6,0,0,0"/>
+                                <Button Content="删除" Click="DeleteMap_Click" Padding="10,5" Margin="6,0,0,0"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+            <TabItem Header="工作流（实验性）">
+                <Grid Margin="12">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
+                    <ListBox x:Name="WorkflowsList" DisplayMemberPath="Name" SelectionChanged="WorkflowsList_SelectionChanged" Margin="0,0,12,0"/>
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel>
+                        <TextBlock TextWrapping="Wrap" Foreground="DarkRed"
+                                   Text="支持多个文本型自定义列；名称须与目标 CDS 项目中的自定义参数完全一致。未实机验证，不支持其他列类型。"/>
+                        <TextBlock Text="工作流名称（不能包含空格）" Margin="0,12,0,3"/>
+                        <TextBox x:Name="WorkflowNameInput" Padding="5"/>
+                        <TextBlock Text="CDS 自定义参数名称" Margin="0,9,0,3"/>
+                        <TextBox x:Name="WorkflowColumnInput" Padding="5"/>
+                        <TextBlock Text="限定仪器 ID（每行一个；留空不限制）" Margin="0,9,0,3"/>
+                        <TextBox x:Name="WorkflowInstrumentInput" Padding="5" AcceptsReturn="True" Height="60" VerticalScrollBarVisibility="Auto"/>
+                        <CheckBox x:Name="WorkflowRequiredInput" Content="此列必填" Margin="0,12,0,0"/>
+                        <TextBlock Text="限定可选值（每行一个；留空不限）" Margin="0,9,0,3"/>
+                        <TextBox x:Name="WorkflowAllowedValuesInput" Padding="5" AcceptsReturn="True" Height="80" VerticalScrollBarVisibility="Auto"/>
+                        <TextBlock Text="附加文本列（限定值每行一个，留空不限）" Margin="0,12,0,3" TextWrapping="Wrap"/>
+                        <DataGrid x:Name="AdditionalColumnsGrid" AutoGenerateColumns="False" CanUserAddRows="False"
+                                  CanUserDeleteRows="False" Height="160">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="CDS 参数名称" Binding="{Binding ColumnName, UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+                                <DataGridCheckBoxColumn Header="必填" Binding="{Binding Required}" Width="Auto"/>
+                                <DataGridTextColumn Header="限定值（每行一个）" Binding="{Binding AllowedValues, UpdateSourceTrigger=PropertyChanged}" Width="*">
+                                    <DataGridTextColumn.EditingElementStyle>
+                                        <Style TargetType="TextBox">
+                                            <Setter Property="AcceptsReturn" Value="True"/>
+                                            <Setter Property="TextWrapping" Value="Wrap"/>
+                                        </Style>
+                                    </DataGridTextColumn.EditingElementStyle>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <WrapPanel Margin="0,5,0,0">
+                            <Button Content="添加附加列" Click="AddWorkflowColumn_Click" Padding="8,4"/>
+                            <Button Content="删除所选附加列" Click="RemoveWorkflowColumn_Click" Padding="8,4" Margin="6,0,0,0"/>
+                        </WrapPanel>
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button Content="新建" Click="NewWorkflow_Click" Padding="10,5"/>
+                            <Button Content="保存" Click="SaveWorkflow_Click" Padding="10,5" Margin="6,0,0,0"/>
+                            <Button Content="删除" Click="DeleteWorkflow_Click" Padding="10,5" Margin="6,0,0,0"/>
+                        </WrapPanel>
+                    </StackPanel></ScrollViewer>
+                </Grid>
+            </TabItem>
+            <TabItem Header="其他配置">
+                <StackPanel Margin="12">
+                    <TextBlock TextWrapping="Wrap" Text="录入限制保存在本地队列文件中，对新增、修改和提交前检查生效。"/>
+                    <Button Content="修改本地录入限制…" Click="Limits_Click" HorizontalAlignment="Left" Padding="12,7" Margin="0,12,0,0"/>
+                    <TextBlock TextWrapping="Wrap" Margin="0,18,0,0" Text="CDS 用户、角色和权限，完整原版工作流及 CDS 方法管理尚未实现。"/>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="本地配置检查">
+                <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock TextWrapping="Wrap" Text="只检查本窗口载入或保存的配置；未保存的编辑不参与。外部更改须重新打开程序。不会连接 CDS，也不能证明方法、仪器或权限有效。"/>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10">
+                        <Button Content="检查已保存配置" Click="CheckConfiguration_Click" Padding="10,5"/>
+                        <TextBlock x:Name="ConfigurationCheckSummary" Text="尚未检查。" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <DataGrid x:Name="ConfigurationWarnings" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
+                              CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="类型" Binding="{Binding Category}" Width="Auto"/>
+                            <DataGridTextColumn Header="名称" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="警告" Binding="{Binding Message}" Width="3*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+        <TextBlock x:Name="StatusText" Grid.Row="2" Margin="0,12,0,0" TextWrapping="Wrap" Text="选择配置以修改，或点击新建。"/>
+    </Grid>
+</Window>

@@ -1,0 +1,74 @@
+<Window x:Class="WalkUpReplica.Desktop.CdsSessionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="实验性 CDS 2.8 会话" Width="720" Height="790" MinWidth="650" MinHeight="600"
+        WindowStartupLocation="CenterOwner" Closing="Window_Closing">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock TextWrapping="Wrap" FontWeight="SemiBold" Foreground="DarkRed"
+                           Text="未经 CDS 2.8 实机验证，禁止用于正式实验。连接会请求仪器控制权；停止会影响仪器当前运行，不是紧急停止装置。"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,8,0,0"
+                           Text="请由管理员确认连接地址、安全传输、项目和仪器 ID。连接可能无限期等待，执行期间不能关闭本窗口。"/>
+                <TextBlock Text="32 位原生桥接程序" Margin="0,12,0,3"/>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="浏览" Click="Browse_Click" Padding="12,4" Margin="6,0,0,0"/>
+                    <TextBox x:Name="HostPath" Padding="6" IsReadOnly="True"/>
+                </DockPanel>
+                <TextBlock Text="CDS Shared Services 连接地址" Margin="0,9,0,3"/>
+                <TextBox x:Name="ConnectionInput" Padding="6"/>
+                <TextBlock Text="用户名" Margin="0,9,0,3"/>
+                <TextBox x:Name="UserInput" Padding="6"/>
+                <TextBlock Text="域（可选）" Margin="0,9,0,3"/>
+                <TextBox x:Name="DomainInput" Padding="6"/>
+                <TextBlock Text="密码（不会写入命令行或文件）" Margin="0,9,0,3"/>
+                <PasswordBox x:Name="PasswordInput" Padding="6"/>
+                <Button x:Name="LoginButton" Content="认证" Click="Login_Click" Padding="10,6" Margin="0,8,0,0"/>
+                <Button x:Name="PermissionsButton" Content="查询当前用户 CDS 根范围权限（只读）" Click="Permissions_Click" Padding="10,6" Margin="0,8,0,0" IsEnabled="False"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="只读取 Shared Services 的根范围权限键，不等同于仪器、项目或 WalkUp 管理权限；未经实机验证。"/>
+                <TextBox x:Name="PermissionsOutput" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="110" VerticalScrollBarVisibility="Auto" Margin="0,5,0,0"/>
+                <Button x:Name="RolesButton" Content="查询 CDS 角色及权限键（只读）" Click="Roles_Click" Padding="10,6" Margin="0,8,0,0" IsEnabled="False"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="只读取 Shared Services 角色及其权限键；不表示用户已获分配，也不是 WalkUp 用户组管理。未经实机验证。"/>
+                <TextBox x:Name="RolesOutput" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="150" VerticalScrollBarVisibility="Auto" Margin="0,5,0,0"/>
+                <Button x:Name="UsersButton" Content="查询 CDS 映射用户（只读）" Click="Users_Click" Padding="10,6" Margin="0,8,0,0" IsEnabled="False"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="只读 GetAllMappedUsers，不包括隐式用户查询；不表示完整用户清单或 WalkUp 用户分配。结果仅显示、不保存；未经实机验证。"/>
+                <TextBox x:Name="UsersOutput" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="120" VerticalScrollBarVisibility="Auto" Margin="0,5,0,0"/>
+                <Button x:Name="GroupsButton" Content="查询 CDS 内部组和映射组（只读）" Click="Groups_Click" Padding="10,6" Margin="0,8,0,0" IsEnabled="False"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="只读 Shared Services 内部组和映射组；不读取成员或角色分配，不等同 WalkUp 用户组管理。结果仅显示、不保存；未经实机验证。"/>
+                <TextBox x:Name="GroupsOutput" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="120" VerticalScrollBarVisibility="Auto" Margin="0,5,0,0"/>
+                <TextBlock Text="本地仪器配置（可选，不验证服务器）" Margin="0,12,0,3"/>
+                <ComboBox x:Name="ProfileInput" DisplayMemberPath="Name" Padding="5" SelectionChanged="ProfileInput_SelectionChanged"/>
+                <TextBlock Text="仪器 ID" Margin="0,12,0,3"/>
+                <TextBox x:Name="InstrumentInput" Padding="6"/>
+                <TextBlock Text="项目 ID" Margin="0,9,0,3"/>
+                <TextBox x:Name="ProjectInput" Padding="6"/>
+                <Button x:Name="ConnectButton" Content="连接并请求仪器控制权" Click="Connect_Click" Padding="10,6" Margin="0,8,0,0" IsEnabled="False"/>
+                <TextBlock Text="仪器状态（连接后自动刷新）" FontWeight="SemiBold" Margin="0,12,0,3"/>
+                <TextBlock x:Name="LiveStatusText" TextWrapping="Wrap" Text="未连接；状态未知。"/>
+                <TextBlock Text="本会话最近运行事件（最多 20 条，不是完整队列）" FontWeight="SemiBold" Margin="0,10,0,3" TextWrapping="Wrap"/>
+                <TextBox x:Name="RecentEventsText" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="150"
+                         VerticalScrollBarVisibility="Auto" Text="尚未查询；事件历史未知。"/>
+                <Button x:Name="ExportEventsButton" Content="导出本会话运行事件…" Click="ExportEvents_Click" Padding="10,6" Margin="0,8,0,0" IsEnabled="False"/>
+                <Button x:Name="StopButton" Content="停止仪器当前运行…" Click="Stop_Click" Padding="10,8" Margin="0,8,0,0" IsEnabled="False"/>
+                <TextBlock TextWrapping="Wrap" Text="停止作用于执行时的当前运行，不一定是下方所选样品；返回结果不证明采集已停止。" Margin="0,5,0,0"/>
+                <TextBlock Text="进样源" Margin="0,12,0,3"/>
+                <ComboBox x:Name="SourceInput" DisplayMemberPath="Label" Padding="5"/>
+                <Button x:Name="MethodStatusButton" Content="查询所选样品的采集方法状态…" Click="MethodStatus_Click" Padding="10,6" Margin="0,8,0,0" IsEnabled="False"/>
+                <Button x:Name="ValidateLocationButton" Content="校验所选样品位置…" Click="ValidateLocation_Click" Padding="10,6" Margin="0,8,0,0" IsEnabled="False"/>
+                <Button x:Name="ValidateVolumeButton" Content="校验显式进样量…" Click="ValidateVolume_Click" Padding="10,6" Margin="0,8,0,0" IsEnabled="False"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="实验性 CDS 校验；通过不证明样品已放置、位置空闲或可安全运行。方法进样量不能在此校验。"/>
+                <TextBlock Text="结果文件名（由操作者明确填写）" Margin="0,9,0,3"/>
+                <TextBox x:Name="FilenameInput" Padding="6"/>
+                <TextBlock x:Name="SampleSummary" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                <Button x:Name="SubmitButton" Content="确认并提交此样品" Click="Submit_Click" Padding="10,8" Margin="0,10,0,0" IsEnabled="False"/>
+                <Button Content="关闭并释放会话" Click="Close_Click" Padding="10,8" Margin="0,8,0,0"/>
+            </StackPanel>
+        </ScrollViewer>
+        <TextBlock x:Name="StatusText" Grid.Row="1" Margin="0,12,0,0" TextWrapping="Wrap"
+                   Text="尚未认证；不会自动连接或提交。"/>
+    </Grid>
+</Window>

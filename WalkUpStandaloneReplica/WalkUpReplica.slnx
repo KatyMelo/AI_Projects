@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WalkUpReplica.Core/WalkUpReplica.Core.csproj" />
+    <Project Path="src/WalkUpReplica.Desktop/WalkUpReplica.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WalkUpReplica.Tests/WalkUpReplica.Tests.csproj" />
+  </Folder>
+</Solution>

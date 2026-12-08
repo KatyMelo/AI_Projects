@@ -1,0 +1,52 @@
+<Window x:Class="WalkUpReplica.Desktop.ImportMapWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="映射导入字段" Width="480" Height="570" MinWidth="420" MinHeight="500"
+        WindowStartupLocation="CenterOwner" Background="#F3F5F7">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="选择文件表头对应的字段。前五项必填，每列只能使用一次。" TextWrapping="Wrap"/>
+                <TextBlock Text="已保存的映射" Margin="0,10,0,3"/>
+                <ComboBox x:Name="SavedMaps" DisplayMemberPath="Name"/>
+                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                    <Button Content="应用映射" Click="ApplyMap_Click" Padding="8,4"/>
+                    <Button Content="删除映射" Click="DeleteMap_Click" Padding="8,4" Margin="6,0,0,0"/>
+                </StackPanel>
+                <TextBlock Text="新映射名称" Margin="0,10,0,3"/>
+                <TextBox x:Name="MapName" Padding="5"/>
+                <Button Content="保存当前映射" Click="SaveMap_Click" Padding="8,4" Margin="0,5,0,0"/>
+                <TextBlock Text="样品名称 *" Margin="0,10,0,3"/>
+                <ComboBox x:Name="NameColumn"/>
+                <TextBlock Text="提交者 *" Margin="0,10,0,3"/>
+                <ComboBox x:Name="OperatorColumn"/>
+                <TextBlock Text="样品位置 *" Margin="0,10,0,3"/>
+                <ComboBox x:Name="LocationColumn"/>
+                <TextBlock Text="采集方法路径 *" Margin="0,10,0,3"/>
+                <ComboBox x:Name="MethodColumn"/>
+                <TextBlock Text="结果路径 *" Margin="0,10,0,3"/>
+                <ComboBox x:Name="ResultColumn"/>
+                <TextBlock Text="进样量（可不映射）" Margin="0,10,0,3"/>
+                <ComboBox x:Name="VolumeColumn"/>
+                <TextBlock Text="描述（可不映射）" Margin="0,10,0,3"/>
+                <ComboBox x:Name="DescriptionColumn"/>
+                <TextBlock Text="本地优先级（可不映射）" Margin="0,10,0,3"/>
+                <ComboBox x:Name="PriorityColumn"/>
+                <TextBlock Text="支持 High、Normal、Delayed 或高、普通、延迟；未映射时为普通。" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                <TextBlock Text="工作流（可选）" Margin="0,10,0,3"/>
+                <ComboBox x:Name="WorkflowInput" DisplayMemberPath="Name"/>
+                <Button Content="不使用工作流" Click="ClearWorkflow_Click" Padding="8,4" Margin="0,5,0,0"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0"
+                           Text="选择后，文件必须包含与每个工作流文本参数同名的表头，且不能与其他映射字段重复；映射配置不保存工作流选择。"/>
+            </StackPanel>
+        </ScrollViewer>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="继续" IsDefault="True" Click="Continue_Click" Padding="16,6"/>
+            <Button Content="取消" IsCancel="True" Padding="16,6" Margin="8,0,0,0"/>
+        </StackPanel>
+    </Grid>
+</Window>

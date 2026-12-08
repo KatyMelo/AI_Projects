@@ -1,0 +1,25 @@
+<Window x:Class="WalkUpReplica.Desktop.LocalLimitsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="本地录入限制" Width="520" Height="350" MinWidth="450" MinHeight="300"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock TextWrapping="Wrap" Text="这些限制仅约束本程序的本地录入，不控制仪器，也不能替代 CDS、仪器或实验室的安全限制。设置未认证，本机用户可修改。"/>
+            <TextBlock Text="一次加入本地列表的最大样品数（留空不限制）" Margin="0,14,0,3"/>
+            <TextBox x:Name="BatchInput" Padding="6"/>
+            <TextBlock Text="最大进样量 μL（留空不限制）" Margin="0,10,0,3"/>
+            <TextBox x:Name="VolumeInput" Padding="6"/>
+            <TextBlock Margin="0,10,0,0" TextWrapping="Wrap"
+                       Text="设置进样量上限后，样品必须填写明确进样量；程序无法读取或验证方法中的进样量。已有样品不会自动修改。"/>
+        </StackPanel>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="保存" Click="Save_Click" Padding="16,6" Margin="0,0,8,0"/>
+            <Button Content="取消" IsCancel="True" Padding="16,6"/>
+        </StackPanel>
+    </Grid>
+</Window>
